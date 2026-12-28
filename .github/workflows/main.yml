@@ -1,10 +1,19 @@
-name: Telegram Hello Test
+name: ETHUSD EMA5 Alert
 
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: eth-ema5-alert
+  cancel-in-progress: false
+
 jobs:
-  send-hello:
+  trading-alert:
     runs-on: ubuntu-latest
 
     steps:
@@ -16,8 +25,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Send Hello to Telegram
-        run: python hello.py
+      - name: Run ETH strategy
+        run: python eth_alert.py
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
